@@ -1,0 +1,73 @@
+================================================================================
+                DUAL CHANNEL ENERGY MONITOR - SCHEMATIC DIAGRAM
+================================================================================
+
+                                +----------------------+
+                                |  SEEED XIAO ESP32C3  |
+          [USB 5V]------------->| 5V                   |
+                                |                      |
+             +----------------->| GND                  |
+             |                  |                      |
+             |        +-------->| A0 (GPIO 2) ------------------+
+             |        |         |                      |        |
+             |        |   +---->| A1 (GPIO 3) ------------------|---+
+             |        |   |     |                      |        |   |
+             |        |   |     | D4 (GPIO 6) ---------------------------> [OLED SDA]
+             |        |   |     |                      |        |   |
+             |        |   |     | D5 (GPIO 7) ---------------------------> [OLED SCL]
+             |        |   |     |                      |        |   |
+             |        |   |     | 3V3 ------------------+-------|---|----> [OLED VCC]
+             |        |   |     +----------------------+  |     |   |
+             |        |   |                               |     |   |
+             |        |   |                               |     |   |
+             |        |   |      (3.3V Rail)              |     |   |
+             +--------|---|-------------------------------+     |   |
+             |        |   |                                     |   |
+             |        |   |                                     |   |
+================================================================|===|===========
+   CHANNEL 1 INPUT CIRCUIT (DC BIAS)                            |   |
+================================================================|===|===========
+                                                                |   |
+      3V3 >------+                                              |   |
+                 |                                              |   |
+                [R1] 10k                                        |   |
+                 |                                              |   |
+                 +-----------> To A0 (GPIO 2) <-----------------+   |
+                 |                                                  |
+      CT1 [Jack] +-------||------ (Signal from SCT-013)             |
+                 |      10uF                                        |
+                [R2] 10k                                            |
+                 |                                                  |
+      GND >------+                                                  |
+                                                                    |
+====================================================================|===========
+   CHANNEL 2 INPUT CIRCUIT (DC BIAS)                                |
+====================================================================|===========
+                                                                    |
+      3V3 >------+                                                  |
+                 |                                                  |
+                [R3] 10k                                            |
+                 |                                                  |
+                 +-----------> To A1 (GPIO 3) <---------------------+
+                 |
+      CT2 [Jack] +-------||------ (Signal from SCT-013)
+                 |      10uF
+                [R4] 10k
+                 |
+      GND >------+
+
+================================================================================
+   PARTS LIST
+================================================================================
+1.  **ESP32-C3:** Seeed Studio XIAO ESP32C3
+2.  **OLED:** 0.96" I2C SSD1306 (GND, VCC, SCL, SDA)
+3.  **CT Sensors:** 2x SCT-013-000V (Voltage Output Type 1V)
+4.  **Resistors:** 4x 10kΩ (1/4W)
+5.  **Capacitors:** 2x 10µF Electrolytic (Positive leg to Pin A0/A1, Negative to CT)
+    *Note:* The capacitor blocks DC from the divider flowing back into the CT, 
+    though strictly for a CT coil it's often omitted if the CT is floating. 
+    However, the divider is ESSENTIAL to center the signal at 1.65V.
+
+   *Alternative "Burden" Wiring:* If using Current-Output CTs (100A/50mA), 
+   you MUST add a burden resistor (approx 20Ω - 33Ω) across the CT legs 
+   BEFORE the capacitor coupling.
